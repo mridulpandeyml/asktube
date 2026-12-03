@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>askTube</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">askTube</div>
+      <div id="video-title" class="video-title">Open a YouTube video to start</div>
+      <div id="index-status" class="index-status"></div>
+    </header>
+
+    <main id="messages" class="messages">
+      <div class="hint">
+        Ask anything about this video. Answers cite the transcript with clickable
+        timestamps.
+      </div>
+    </main>
+
+    <footer>
+      <div class="modes">
+        <label class="mode">
+          <input type="radio" name="mode" value="transcript_grounded" checked />
+          <span>Transcript-grounded</span>
+        </label>
+        <label class="mode">
+          <input
+            type="radio"
+            name="mode"
+            value="contextual_deep_explanation"
+          />
+          <span>Deep-explanation</span>
+        </label>
+      </div>
+
+      <div class="composer">
+        <textarea
+          id="input"
+          rows="2"
+          placeholder="Ask about this video… (Enter to send, Shift+Enter for newline)"
+        ></textarea>
+        <button id="send" type="button">Ask</button>
+      </div>
+
+      <div id="status" class="status"></div>
+
+      <details class="settings">
+        <summary>Settings</summary>
+        <label class="setting">
+          <span>Backend URL</span>
+          <input id="base-url" type="text" spellcheck="false" />
+        </label>
+        <button id="save-settings" type="button">Save</button>
+      </details>
+    </footer>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

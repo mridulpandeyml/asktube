@@ -1,0 +1,84 @@
+name: asktube
+
+# Production stack: Caddy (TLS) -> backend -> Qdrant.
+#
+#   Local/docker test:  docker compose up -d --build
+#                       (API on http://127.0.0.1:8000)
+#   VPS with HTTPS:     docker compose --profile tls up -d --build
+#                       (needs DOMAIN + ACME_EMAIL in .env)
+#
+# The backend is bound to 127.0.0.1 only; Caddy reaches it over the private
+# network. Qdrant is published on loopback for host-side dev, never publicly.
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    container_name: asktube-qdrant
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      QDRANT__LOG_LEVEL: INFO
+    healthcheck:
+      # The image has bash but no curl/wget: probe the HTTP port directly.
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    # Loopback only: host-side dev can reach it, the internet cannot.
+    ports:
+      - "127.0.0.1:6333:6333"
+    networks: [asktube]
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asktube-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Force server mode against the compose Qdrant (overrides any QDRANT_PATH).
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6333"
+      QDRANT_PATH: ""
+      HF_HOME: /models
+      SENTENCE_TRANSFORMERS_HOME: /models
+      HF_HUB_OFFLINE: "1"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [asktube]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: asktube-caddy
+    restart: unless-stopped
+    profiles: ["tls"]
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [asktube]
+
+volumes:
+  qdrant_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  asktube:
+    driver: bridge

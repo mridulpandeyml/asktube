@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Tests are offline-safe: YouTube and Gemini are mocked, and Qdrant runs
+      # in-memory. Embeddings use a fake embedder (no model download).
+      - name: Run test suite
+        run: python -m pytest -q
+
+      # Chrome extension logic tests (no browser needed: APIs are stubbed).
+      - name: Run extension tests
+        run: node extension/test_content.js
+
+      # Deployment artifacts: compose file must parse and the store zip must build.
+      - name: Validate deployment config
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Package Chrome extension
+        run: python -m scripts.package_extension --base-url https://api.example.com --output dist/ci-extension.zip

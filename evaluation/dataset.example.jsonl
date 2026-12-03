@@ -1,0 +1,7 @@
+# askTube evaluation dataset (example)
+# One JSON object per line. video_id accepts a bare ID or any YouTube URL.
+# relevant_windows are seconds; keywords are phrases the answer should contain.
+{"id": "rick-001", "video_id": "dQw4w9WgXcQ", "question": "What does the chorus promise the listener?", "reference_answer": "The chorus promises to never give you up, never let you down, never run around and desert you, never make you cry, never say goodbye, and never tell a lie and hurt you.", "keywords": ["never gonna give you up", "never gonna let you down", "never gonna run around"], "relevant_windows": [{"start": 15, "end": 40}], "notes": "Chorus repeats several times; any chorus window is relevant."}
+{"id": "rick-002", "video_id": "dQw4w9WgXcQ", "question": "What are the rules mentioned in the song?", "reference_answer": "The lyrics say 'you know the rules and so do I'.", "keywords": ["rules", "so do I"], "relevant_windows": [{"start": 5, "end": 25}]}
+{"id": "rick-003", "video_id": "dQw4w9WgXcQ", "question": "What game does the song say they are going to play?", "reference_answer": "The song says they know the game and they are going to play it.", "keywords": ["game", "play it"], "relevant_windows": [{"start": 50, "end": 90}], "notes": "Second verse."}
+{"id": "rick-004", "video_id": "dQw4w9WgXcQ", "question": "Who directed this music video?", "reference_answer": "The transcript does not cover who directed the music video.", "answerable": false, "notes": "Unanswerable: grounded mode should say the transcript does not cover it."}

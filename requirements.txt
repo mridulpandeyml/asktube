@@ -1,0 +1,26 @@
+# Core web framework
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+
+# Settings / env management
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+
+# YouTube transcript extraction
+youtube-transcript-api==1.2.5
+
+# HTTP client (async, for oEmbed metadata; also used by FastAPI TestClient)
+httpx==0.29.0
+
+# Vector database client
+qdrant-client==1.20.0
+
+# Embeddings (torch is installed CPU-only in the Dockerfile)
+sentence-transformers==6.3.0
+
+# Gemini LLM (new SDK)
+google-genai==3.6.1
+
+# Testing
+pytest==9.2.0
+pytest-asyncio==1.5.0
